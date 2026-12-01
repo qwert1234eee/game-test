@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Take a little break with Sky Hopper, a cheerful one-button flying game. Play in your browser, beat your best, or let autopilot fly.">
+  <meta name="theme-color" content="#f4f8fc">
+  <title>Sky Hopper — A tiny arcade game</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f4f8fc;
+      color: #17364b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 82% 7%, #dff4ff 0, transparent 30rem),
+        #f4f8fc;
+    }
+
+    a { color: inherit; }
+
+    .site-shell {
+      width: min(100% - 48px, 1120px);
+      margin: 0 auto;
+    }
+
+    .site-header {
+      min-height: 84px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #dfeaf1;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: #ffce6b;
+      font-size: 23px;
+      box-shadow: inset 0 -3px 0 #e9a43c;
+    }
+
+    .brand-name {
+      font-size: 1.05rem;
+      font-weight: 850;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-caption {
+      display: block;
+      margin-top: 1px;
+      color: #70899a;
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+    }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 27px;
+      font-size: 0.92rem;
+      font-weight: 650;
+    }
+
+    .site-nav a { text-decoration: none; }
+    .site-nav a:hover { color: #e87943; }
+
+    .site-nav .nav-cta {
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: #17364b;
+      color: white;
+    }
+
+    .site-nav .nav-cta:hover {
+      background: #24536c;
+      color: white;
+    }
+
+    .hero {
+      padding: 48px 0 28px;
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: #248b72;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 760px;
+      margin: 0;
+      font-size: clamp(2.55rem, 6vw, 4.65rem);
+      line-height: 0.99;
+      letter-spacing: -0.065em;
+    }
+
+    h1 span { color: #e87943; }
+
+    .hero-copy {
+      max-width: 590px;
+      margin: 17px 0 0;
+      color: #587386;
+      font-size: clamp(1rem, 2vw, 1.14rem);
+      line-height: 1.65;
+    }
+
+    .play-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 480px) minmax(280px, 1fr);
+      align-items: center;
+      gap: clamp(35px, 7vw, 88px);
+      padding: 12px 0 62px;
+    }
+
+    .game-column { width: 100%; }
+
+    .game {
+      overflow: hidden;
+      border: 5px solid white;
+      border-radius: 25px;
+      box-shadow: 0 24px 64px #31637c26, 0 4px 12px #17364b12;
+      background: #8edcf5;
+      touch-action: manipulation;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      cursor: pointer;
+    }
+
+    .controls {
+      margin: 13px 0 0;
+      color: #45677c;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      text-align: center;
+    }
+
+    .controls span {
+      flex-basis: 100%;
+    }
+
+    .sound-toggle {
+      flex: 0 0 auto;
+      border: 1px solid #d6e4eb;
+      border-radius: 999px;
+      padding: 9px 14px;
+      color: #17364b;
+      background: white;
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 150ms ease, transform 150ms ease, background 150ms ease;
+    }
+
+    .sound-toggle:hover {
+      transform: translateY(-1px);
+      border-color: #9cc7d6;
+      background: #f7fcff;
+    }
+
+    .sound-toggle:focus-visible,
+    .site-nav a:focus-visible,
+    .brand:focus-visible {
+      outline: 3px solid #299c68;
+      outline-offset: 2px;
+    }
+
+    .side-panel { padding: 8px 0; }
+
+    .side-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 14px;
+      color: #248b72;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .side-label::before {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #5fc497;
+      content: "";
+      box-shadow: 0 0 0 4px #5fc49722;
+    }
+
+    .side-panel h2 {
+      max-width: 420px;
+      margin: 0;
+      font-size: clamp(1.8rem, 3.8vw, 2.8rem);
+      line-height: 1.08;
+      letter-spacing: -0.05em;
+    }
+
+    .side-panel > p {
+      max-width: 430px;
+      margin: 14px 0 24px;
+      color: #587386;
+      line-height: 1.7;
+    }
+
+    .feature-list {
+      display: grid;
+      gap: 11px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .feature-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      padding: 14px;
+      border: 1px solid #e4edf2;
+      border-radius: 16px;
+      background: #ffffffbd;
+    }
+
+    .feature-icon {
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 11px;
+      background: #e7f6f1;
+      color: #248b72;
+      font-size: 0.95rem;
+      font-weight: 850;
+    }
+
+    .feature-list strong {
+      display: block;
+      margin: 1px 0 3px;
+      font-size: 0.92rem;
+    }
+
+    .feature-list small {
+      display: block;
+      color: #70899a;
+      font-size: 0.82rem;
+      line-height: 1.4;
+    }
+
+    .site-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 0 26px;
+      border-top: 1px solid #dfeaf1;
+      color: #70899a;
+      font-size: 0.82rem;
+    }
+
+    .site-footer p { margin: 0; }
+
+    @media (max-width: 820px) {
+      .play-layout {
+        grid-template-columns: minmax(0, 480px);
+        justify-content: center;
+        gap: 36px;
+      }
+
+      .side-panel { max-width: 480px; }
+    }
+
+    @media (max-width: 520px) {
+      .site-shell { width: min(100% - 32px, 480px); }
+      .site-header { min-height: 72px; }
+      .brand-mark { width: 38px; height: 38px; }
+      .site-nav { gap: 14px; font-size: 0.83rem; }
+      .site-nav .nav-cta { padding: 9px 12px; }
+      .hero { padding: 38px 0 22px; }
+      .play-layout { padding-bottom: 44px; }
+      .game { border-width: 4px; border-radius: 20px; }
+      .site-footer { flex-direction: column; gap: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="site-shell">
+    <header class="site-header">
+      <a class="brand" href="#" aria-label="Sky Hopper home">
+        <span class="brand-mark" aria-hidden="true">🐤</span>
+        <span class="brand-name">SKY HOPPER<span class="brand-caption">THE LITTLE BIRD GAME</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="#how-to-play">How to play</a>
+        <a class="nav-cta" href="#play">Play now <span aria-hidden="true">↓</span></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="page-title">
+        <p class="eyebrow">A tiny game for a brighter break</p>
+        <h1 id="page-title">A little bird.<br><span>A lot of sky.</span></h1>
+        <p class="hero-copy">Take a breath, find your rhythm, and see how far you can fly. No downloads, no fuss—just one more try.</p>
+      </section>
+
+      <section class="play-layout" id="play" aria-label="Play Sky Hopper">
+        <div class="game-column">
+          <div class="game">
+            <canvas id="game" width="480" height="640" role="img"
+              aria-label="Sky Hopper game. Tap, click, or press Space to flap through the gaps."></canvas>
+          </div>
+          <div class="controls">
+            <span>Tap or click, or press <strong>Space</strong> / <strong>↑</strong> to flap</span>
+            <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="true">Sound: On</button>
+            <button class="sound-toggle" id="autopilot-toggle" type="button" aria-pressed="false">Auto Pilot: Off</button>
+          </div>
+        </div>
+
+        <aside class="side-panel" id="how-to-play">
+          <p class="side-label">Ready when you are</p>
+          <h2>One button. Endless sky.</h2>
+          <p>Keep your wings moving and slip through the gaps. Every pipe you pass adds to your score.</p>
+          <ul class="feature-list">
+            <li>
+              <span class="feature-icon" aria-hidden="true">↑</span>
+              <span><strong>Flap to fly</strong><small>Tap, click, or use Space / ↑ to lift off.</small></span>
+            </li>
+            <li>
+              <span class="feature-icon" aria-hidden="true">↗</span>
+              <span><strong>Find the gap</strong><small>Stay clear of the pipes and the ground.</small></span>
+            </li>
+            <li>
+              <span class="feature-icon" aria-hidden="true">✦</span>
+              <span><strong>Make it your game</strong><small>Toggle sound or let Auto Pilot take the wheel.</small></span>
+            </li>
+          </ul>
+        </aside>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>Made for little breaks and big flights.</p>
+      <p>Sky Hopper · Play right here in your browser</p>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      const canvas = document.querySelector("#game");
+      const ctx = canvas.getContext("2d");
+      const soundButton = document.querySelector("#sound-toggle");
+      const autopilotButton = document.querySelector("#autopilot-toggle");
+      const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+      const width = canvas.width;
+      const height = canvas.height;
+      const groundHeight = 76;
+      const bird = { x: 128, y: 410, velocity: 0, radius: 16 };
+      const pipes = [];
+      const pipeWidth = 68;
+      const gapHeight = 174;
+      let state = "ready";
+      let score = 0;
+      let best = 0;
+      let elapsed = 0;
+      let lastTime = 0;
+      let groundOffset = 0;
+      let soundEnabled = Boolean(AudioContextConstructor);
+      let audioContext = null;
+      let autopilotEnabled = false;
+      let autopilotCooldown = 0;
+      let clouds = [
+        { x: 64, y: 104, size: 1 },
+        { x: 300, y: 178, size: 0.75 },
+        { x: 424, y: 72, size: 0.6 }
+      ];
+
+      function playTone(startFrequency, endFrequency, duration, waveform, volume) {
+        if (!soundEnabled || !AudioContextConstructor) return;
+        if (!audioContext) audioContext = new AudioContextConstructor();
+
+        const now = audioContext.currentTime;
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.type = waveform;
+        oscillator.frequency.setValueAtTime(startFrequency, now);
+        oscillator.frequency.exponentialRampToValueAtTime(endFrequency, now + duration);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+        oscillator.start(now);
+        oscillator.stop(now + duration);
+      }
+
+      function flap() {
+        if (state === "gameover") {
+          reset();
+          state = "playing";
+          bird.velocity = -390;
+          playTone(580, 760, 0.08, "sine", 0.055);
+          return;
+        }
+        if (state === "ready") state = "playing";
+        bird.velocity = -390;
+        playTone(580, 760, 0.08, "sine", 0.055);
+      }
+
+      function reset() {
+        bird.y = 410;
+        bird.velocity = 0;
+        pipes.length = 0;
+        score = 0;
+        elapsed = 0;
+        autopilotCooldown = 0;
+      }
+
+      function updateAutopilot(dt) {
+        if (!autopilotEnabled) return;
+
+        autopilotCooldown = Math.max(0, autopilotCooldown - dt);
+        const nextPipe = pipes.find((pipe) => pipe.x + pipeWidth >= bird.x - bird.radius);
+        const targetY = nextPipe ? nextPipe.top + gapHeight / 2 : height * 0.52;
+        const distanceBelowTarget = bird.y - targetY;
+        const needsUrgentCorrection = distanceBelowTarget > 45;
+        const descending = bird.velocity > -100;
+
+        if (autopilotCooldown === 0 && distanceBelowTarget > 8
+          && (needsUrgentCorrection || descending)) {
+          flap();
+          autopilotCooldown = 0.2;
+        }
+      }
+
+      function addPipe() {
+        const margin = 78;
+        const topHeight = margin + Math.random() * (height - groundHeight - gapHeight - margin * 2);
+        pipes.push({ x: width + 10, top: topHeight, scored: false });
+      }
+
+      function update(dt) {
+        clouds.forEach((cloud) => {
+          cloud.x -= 13 * cloud.size * dt;
+          if (cloud.x < -90) cloud.x = width + 60;
+        });
+
+        if (state !== "playing") return;
+
+        elapsed += dt;
+        updateAutopilot(dt);
+        bird.velocity += 1150 * dt;
+        bird.y += bird.velocity * dt;
+        groundOffset = (groundOffset + 120 * dt) % 32;
+
+        if (elapsed >= 1.45) {
+          elapsed = 0;
+          addPipe();
+        }
+
+        pipes.forEach((pipe) => {
+          pipe.x -= 180 * dt;
+          if (!pipe.scored && pipe.x + pipeWidth < bird.x) {
+            pipe.scored = true;
+            score += 1;
+            best = Math.max(best, score);
+            playTone(740, 1040, 0.12, "triangle", 0.065);
+          }
+        });
+        while (pipes.length && pipes[0].x + pipeWidth < -10) pipes.shift();
+
+        if (bird.y - bird.radius < 0 || bird.y + bird.radius > height - groundHeight) {
+          endGame();
+        }
+
+        for (const pipe of pipes) {
+          const overlapsX = bird.x + bird.radius > pipe.x && bird.x - bird.radius < pipe.x + pipeWidth;
+          const outsideGap = bird.y - bird.radius < pipe.top || bird.y + bird.radius > pipe.top + gapHeight;
+          if (overlapsX && outsideGap) {
+            endGame();
+            break;
+          }
+        }
+      }
+
+      function endGame() {
+        if (state !== "playing") return;
+        state = "gameover";
+        bird.y = Math.min(bird.y, height - groundHeight - bird.radius);
+        playTone(260, 105, 0.24, "triangle", 0.075);
+      }
+
+      function roundRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+        ctx.fill();
+      }
+
+      function drawCloud(x, y, scale) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        ctx.fillStyle = "#ffffffb8";
+        ctx.beginPath();
+        ctx.arc(0, 10, 20, 0, Math.PI * 2);
+        ctx.arc(22, 0, 25, 0, Math.PI * 2);
+        ctx.arc(49, 11, 18, 0, Math.PI * 2);
+        ctx.rect(0, 10, 49, 19);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawPipe(pipe) {
+        const bottomY = pipe.top + gapHeight;
+        ctx.fillStyle = "#299c68";
+        ctx.strokeStyle = "#16774f";
+        ctx.lineWidth = 3;
+        ctx.fillRect(pipe.x + 5, 0, pipeWidth - 10, pipe.top - 18);
+        ctx.strokeRect(pipe.x + 5, -2, pipeWidth - 10, pipe.top - 16);
+        ctx.fillRect(pipe.x, pipe.top - 23, pipeWidth, 25);
+        ctx.strokeRect(pipe.x, pipe.top - 23, pipeWidth, 25);
+        ctx.fillRect(pipe.x + 5, bottomY + 18, pipeWidth - 10, height - groundHeight - bottomY);
+        ctx.strokeRect(pipe.x + 5, bottomY + 18, pipeWidth - 10, height - groundHeight - bottomY);
+        ctx.fillRect(pipe.x, bottomY, pipeWidth, 25);
+        ctx.strokeRect(pipe.x, bottomY, pipeWidth, 25);
+        ctx.fillStyle = "#ffffff30";
+        ctx.fillRect(pipe.x + 13, 0, 8, Math.max(0, pipe.top - 23));
+        ctx.fillRect(pipe.x + 13, bottomY + 25, 8, height - groundHeight - bottomY - 25);
+      }
+
+      function drawBird() {
+        ctx.save();
+        ctx.translate(bird.x, bird.y);
+        ctx.rotate(Math.max(-0.45, Math.min(0.8, bird.velocity / 650)));
+        ctx.fillStyle = "#f4a62a";
+        ctx.strokeStyle = "#bb7114";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, bird.radius + 3, bird.radius, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#ffd166";
+        ctx.beginPath();
+        ctx.ellipse(-5, 5, 9, 6, -0.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "white";
+        ctx.beginPath();
+        ctx.arc(7, -6, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#17364b";
+        ctx.beginPath();
+        ctx.arc(9, -6, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ed6a3b";
+        ctx.beginPath();
+        ctx.moveTo(14, 0);
+        ctx.lineTo(27, 4);
+        ctx.lineTo(14, 8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawGround() {
+        const y = height - groundHeight;
+        ctx.fillStyle = "#7dcf72";
+        ctx.fillRect(0, y, width, 15);
+        ctx.fillStyle = "#d9b477";
+        ctx.fillRect(0, y + 15, width, groundHeight - 15);
+        ctx.fillStyle = "#f0d39a";
+        for (let x = -32 - groundOffset; x < width; x += 32) {
+          ctx.fillRect(x, y + 22, 16, 5);
+        }
+        ctx.fillStyle = "#b98c56";
+        ctx.fillRect(0, y + 15, width, 4);
+      }
+
+      function drawOverlay(title, subtitle) {
+        ctx.fillStyle = "#102f4380";
+        roundRect(50, 222, width - 100, 145, 18);
+        ctx.textAlign = "center";
+        ctx.fillStyle = "white";
+        ctx.font = "700 30px system-ui, sans-serif";
+        ctx.fillText(title, width / 2, 270);
+        ctx.font = "500 16px system-ui, sans-serif";
+        ctx.fillText(subtitle, width / 2, 303);
+        if (state === "gameover") {
+          ctx.font = "700 19px system-ui, sans-serif";
+          ctx.fillText(`Score ${score}   ·   Best ${best}`, width / 2, 338);
+        }
+      }
+
+      function draw() {
+        const sky = ctx.createLinearGradient(0, 0, 0, height);
+        sky.addColorStop(0, "#75d3f0");
+        sky.addColorStop(1, "#d5f6ff");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, width, height);
+
+        clouds.forEach((cloud) => drawCloud(cloud.x, cloud.y, cloud.size));
+        pipes.forEach(drawPipe);
+        drawGround();
+        drawBird();
+
+        ctx.textAlign = "center";
+        ctx.font = "800 48px system-ui, sans-serif";
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = "#17364b55";
+        ctx.strokeText(score, width / 2, 72);
+        ctx.fillStyle = "white";
+        ctx.fillText(score, width / 2, 72);
+
+        if (state === "ready") drawOverlay("Ready to fly?", "Tap or press Space to start");
+        if (state === "gameover") drawOverlay("Nice flight!", "Tap or press Space to try again");
+      }
+
+      function frame(time) {
+        const dt = Math.min((time - lastTime) / 1000 || 0, 0.04);
+        lastTime = time;
+        update(dt);
+        draw();
+        requestAnimationFrame(frame);
+      }
+
+      canvas.addEventListener("pointerdown", (event) => {
+        event.preventDefault();
+        flap();
+      });
+
+      window.addEventListener("keydown", (event) => {
+        if (event.code === "Space" || event.code === "ArrowUp") {
+          event.preventDefault();
+          if (!event.repeat) flap();
+        }
+      });
+
+      soundButton.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        soundButton.textContent = soundEnabled ? "Sound: On" : "Sound: Off";
+        soundButton.setAttribute("aria-pressed", String(soundEnabled));
+      });
+      autopilotButton.addEventListener("click", () => {
+        autopilotEnabled = !autopilotEnabled;
+        autopilotButton.textContent = autopilotEnabled ? "Auto Pilot: On" : "Auto Pilot: Off";
+        autopilotButton.setAttribute("aria-pressed", String(autopilotEnabled));
+        if (autopilotEnabled && (state === "ready" || state === "gameover")) {
+          reset();
+          state = "playing";
+        }
+      });
+      if (!AudioContextConstructor) {
+        soundButton.disabled = true;
+        soundButton.textContent = "Sound unavailable";
+        soundButton.setAttribute("aria-pressed", "false");
+      }
+
+      draw();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
